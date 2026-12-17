@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dizi Takip">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Dizi Takip</title>
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--card2:#1e1e1e;--line:#2a2a2a;--txt:#ececec;--mut:#8e8e8e;--acc:#ff7a1a;--acc2:#ffa040;--ok:#fbbf24;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{min-height:100vh}
+main.shows{padding-bottom:calc(150px + var(--sb))}
+main{max-width:640px;margin:0 auto;padding:calc(var(--st) + 16px) 14px calc(84px + var(--sb))}
+h1{font-size:1.5em;margin:0}h2{font-size:1.02em;margin:22px 0 10px;font-weight:700}
+.sub{color:var(--mut);font-size:.85em}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.stat .v{font-size:1.45em;font-weight:800;line-height:1.15}.stat .l{color:var(--mut);font-size:.78em;margin-top:2px}
+.acc{color:var(--acc)}
+.bar{height:11px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ea580c,var(--acc2))}
+.bar.thin{height:5px}.goal.done .bar>i,.bar.done>i{background:linear-gradient(90deg,#d97706,var(--ok))}
+.goal{margin-bottom:10px}.goal .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.goal .top b{font-size:1.05em}.goal .p{font-weight:800;color:var(--acc)}.goal.done .p{color:var(--ok)}
+.goal .s{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:.78em;margin-top:7px}
+.row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.poster{width:42px;height:60px;border-radius:8px;background:var(--card2);flex:none;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--acc);font-weight:800;font-size:1.3em}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grow{flex:1;min-width:0}.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:6px;flex:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.b{background:var(--acc);color:#111;font-weight:800;border-radius:12px;min-width:48px;height:42px;padding:0 12px}
+.b.g{background:var(--card2);color:var(--txt);font-weight:600}
+.b.s{height:42px;min-width:42px;padding:0}
+.b.w{width:100%;margin-top:10px}
+.b:active{transform:scale(.96);opacity:.85}
+.chip{display:inline-block;padding:6px 13px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:.85em;margin-right:6px;border:0}
+.chip.on{background:var(--acc);color:#111;font-weight:700}
+input,textarea,select{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;outline:0}
+input:focus,textarea:focus{border-color:var(--acc)}
+input[type=range]{padding:0;height:34px;accent-color:var(--acc);background:none;border:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,14,14,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding-bottom:var(--sb);z-index:5}
+nav button{flex:1;background:none;padding:9px 0 8px;color:var(--mut);font-size:.7em;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--acc)}nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;right:18px;bottom:calc(74px + var(--sb));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#111;font-size:2em;font-weight:300;box-shadow:0 6px 20px rgba(255,122,26,.35);z-index:4}
+#sheet{position:fixed;inset:0;z-index:20;display:none}#sheet.on{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;padding:16px 14px calc(22px + var(--sb));max-width:640px;margin:0 auto}
+#sheet .grab{width:42px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(78px + var(--sb));z-index:30;display:none;max-width:616px;margin:0 auto}
+#toast .t{background:#2a2a2a;border:1px solid #3a3a3a;border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#toast button{background:none;color:var(--acc);font-weight:800}
+.svgc{width:100%;height:auto;display:block}
+.tl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.tl:last-child{border:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72em;font-weight:700;background:rgba(255,122,26,.16);color:var(--acc2)}
+.pill.ok{background:rgba(251,191,36,.16);color:var(--ok)}
+.hb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.88em}.hb .n{width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}.hb .bar{flex:1;height:9px}.hb .v{width:62px;text-align:right;color:var(--mut);font-size:.9em;flex:none}
+.warn{border-color:#5a3a14;background:#1c1409}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+label.l{display:block;color:var(--mut);font-size:.8em;margin:12px 0 5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<button class="fab" id="fab" data-a="add" style="display:none" aria-label="Dizi ekle">+</button>
+<nav id="nav"></nav>
+<div id="sheet"><div class="bg" data-a="close"></div><div class="pn" id="pn"></div></div>
+<div id="toast"></div>
+<script>
+// ====================== YARDIMCILAR ======================
+const KEY="dizitakip.v1";
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const todayS=()=>iso(new Date());
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const AY=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const fmtD=s=>{const d=parse(s);return d.getDate()+" "+AY[d.getMonth()]+" "+d.getFullYear()};
+const fmtS=s=>{const d=parse(s);return d.getDate()+" "+AY[d.getMonth()]};
+const fmtT=m=>{m=Math.round(m);return Math.floor(m/60)+"s\u00a0"+pad(m%60)+"dk"};
+const fmtA=m=>{m=Math.round(m);return m<60?m+"dk":Math.floor(m/60)+"s\u00a0"+pad(m%60)+"dk"};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+// ====================== VERİ ======================
+const SEED_DATES=["2026-04-23","2026-05-07","2026-07-30","2026-08-09","2026-08-26","2026-11-23","2026-11-30"];
+const SEED=[
+["Extra English",24,30,[30,30,30,30,30,30,30],"Ended"],["The 100",42,100,[100,100,100,100,100,100,100],"Ended"],
+["Friends",22,236,[23,71,181,214,236,236,236],"Ended"],["How I Met Your Mother",22,null,[0,0,0,0,0,58,125]],
+["Young Sheldon",20,null,[76,76,76,76,76,76,76]],["2 Broke Girls",21,null,[29,29,35,36,42,42,42]],
+["Gossip Girl",42,null,[25,25,25,25,25,25,25]],["Lost",42,null,[0,8,8,8,9,9,9]],
+["Seinfeld",22,null,[0,0,0,0,7,7,7]],["Girlboss",30,null,[0,0,0,0,5,5,5]],
+["Boots",50,null,[0,0,0,4,4,4,4]],["The Mentalist",43,null,[2,3,3,3,3,3,3]],["Sneakerheads",22,null,[0,0,0,0,3,3,3]]];
+function seedState(){
+  const shows=SEED.map(([name,runtime,total,vals,status])=>{
+    const log={};let prev=0;vals.forEach((c,i)=>{if(c!==0&&c!==prev)log[SEED_DATES[i]]=c;prev=c});
+    return{id:uid(),name,runtime,total,status:status||null,tvmazeId:null,img:null,eps:null,log};});
+  return{v:1,shows,goals:[500,700,1000],lastBackup:null};
+}
+let S;
+function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return}}catch(e){}S=seedState();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k[0]==="_"?undefined:v))}catch(e){}}
+const byId=id=>S.shows.find(s=>s.id===id);
+function pre(s){if(s._p)return s._p;const p=[0];for(const e of(s.eps||[]))p.push(p[p.length-1]+(e[2]||s.runtime));return s._p=p}
+function minutesFor(s,c){const p=pre(s),n=p.length-1;return c<=n?p[c]:p[n]+(c-n)*s.runtime}
+function logDates(s){return Object.keys(s.log).sort()}
+function countAt(s,d){let c=0;for(const k of logDates(s)){if(k<=d)c=s.log[k];else break}return c}
+function countBefore(s,d){let c=0;for(const k of logDates(s)){if(k<d)c=s.log[k];else break}return c}
+const cur=s=>{const k=logDates(s);return k.length?s.log[k[k.length-1]]:0};
+const lastDate=s=>{const k=logDates(s);return k.length?k[k.length-1]:""};
+const isDone=s=>!!s.total&&cur(s)>=s.total&&s.status!=="Running";
+const isLive=s=>!!s.total&&cur(s)>=s.total&&s.status==="Running";
+function posLabel(s,c){if(!c)return"Başlanmadı";const e=s.eps&&s.eps[c-1];return e?`S${pad(e[0])} B${pad(e[1])}`:c+". bölüm"}
+const allDates=()=>[...new Set(S.shows.flatMap(s=>Object.keys(s.log)))].sort();
+const totAt=d=>S.shows.reduce((t,s)=>t+minutesFor(s,countAt(s,d)),0);
+const totNow=()=>S.shows.reduce((t,s)=>t+minutesFor(s,cur(s)),0);
+function dailyMap(){ // aralıklardaki artışı günlere eşit dağıtır
+  const ds=allDates(),m={};if(ds.length<2)return m;let prev=totAt(ds[0]);
+  for(let i=1;i<ds.length;i++){const t=totAt(ds[i]),n=dayDiff(ds[i-1],ds[i]),dl=Math.max(0,t-prev)/n;
+    for(let j=1;j<=n;j++){const k=addDays(ds[i-1],j);m[k]=(m[k]||0)+dl}prev=t}
+  return m}
+function paces(){
+  const ds=allDates(),dm=dailyMap(),td=todayS();if(ds.length<2)return{all:0,d30:0,d7:0,sum7:0,sum30:0};
+  const first=ds[0],span=Math.max(1,dayDiff(first,td));let tot=0;for(const k in dm)tot+=dm[k];
+  const sum=(n)=>{let t=0;for(let i=0;i<n;i++)t+=dm[addDays(td,-i)]||0;return t};
+  const s30=sum(30),s7=sum(7),w30=Math.min(30,span),w7=Math.min(7,span);
+  return{all:tot/span,d30:s30/w30,d7:s7/w7,sum7:s7,sum30:s30}}
+function streak(){const set=new Set(allDates());let d=todayS();if(!set.has(d))d=addDays(d,-1);let n=0;while(set.has(d)){n++;d=addDays(d,-1)}return n}
+
+// ====================== TVMaze ======================
+async function tvSearch(q){const r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q));if(!r.ok)throw new Error("search "+r.status);return r.json()}
+async function tvEps(id){const r=await fetch(`https://api.tvmaze.com/shows/${id}/episodes`);if(!r.ok)throw new Error("eps "+r.status);return r.json()}
+async function applyMatch(s,tv){
+  const eps=await tvEps(tv.id);
+  s.tvmazeId=tv.id;s.img=tv.image&&(tv.image.medium||tv.image.original)||null;s.status=tv.status||null;
+  const rts=eps.map(e=>e.runtime).filter(Boolean);
+  s.runtime=rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):(tv.averageRuntime||tv.runtime||s.runtime);
+  s.eps=eps.map(e=>[e.season,e.number,e.runtime||0]);s.total=eps.length;s._p=null;save()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let bulk={on:false,msg:"",bad:[]};
+async function bulkFetch(){
+  if(bulk.on)return;bulk={on:true,msg:"Başlıyor…",bad:[]};render();
+  const todo=S.shows.filter(s=>!s.tvmazeId||!s.eps);let i=0;
+  for(const s of todo){i++;bulk.msg=`${i}/${todo.length} · ${s.name}`;refreshBulk();
+    try{
+      if(s.tvmazeId){await applyMatch(s,{id:s.tvmazeId,image:s.img&&{medium:s.img},status:s.status})}
+      else{const res=await tvSearch(s.name);const hit=res.find(r=>norm(r.show.name)===norm(s.name));
+        if(hit)await applyMatch(s,hit.show);else bulk.bad.push(s.name)}
+    }catch(e){bulk.bad.push(s.name+" (bağlantı hatası)");if(!navigator.onLine)break}
+    await sleep(550)}
+  bulk.on=false;bulk.msg=`Bitti. ${todo.length-bulk.bad.length}/${todo.length} dizi eşleşti.`;render()}
+function refreshBulk(){const e=$("#bulkmsg");if(e)e.textContent=bulk.msg}
+
+// ====================== EYLEMLER ======================
+let view="home",flt="all",q="",undoSnap=null,toastT=null,sheet=null;
+function toast(msg,undo){const t=$("#toast");t.innerHTML=`<div class="t"><span>${msg}</span>${undo?`<button data-a="undo">Geri al</button>`:""}</div>`;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",undo?5000:2800)}
+function bump(id,d){
+  const s=byId(id);if(!s)return;const td=todayS(),before=totNow();
+  undoSnap={id,had:td in s.log,prev:s.log[td]};
+  setCount(s,Math.max(0,cur(s)+d));
+  const after=totNow();
+  const crossed=S.goals.filter(g=>before<g*60&&after>=g*60);
+  let m=`${esc(s.name)} → ${cur(s)}. bölüm`;if(isDone(s)&&d>0)m+=" · Dizi bitti! 🎉";
+  if(crossed.length)m+=` · 🎉 ${crossed[0]} saat hedefi tamam!`;
+  toast(m,true);render()}
+function setCount(s,c){const td=todayS();c=Math.max(0,Math.round(c));s.log[td]=c;if(c===countBefore(s,td))delete s.log[td];save()}
+const A={
+ tab:t=>{view=t.dataset.v;render();scrollTo(0,0)},
+ inc:t=>bump(t.dataset.id,+t.dataset.d),
+ undo:()=>{if(!undoSnap)return;const s=byId(undoSnap.id),td=todayS();if(undoSnap.had)s.log[td]=undoSnap.prev;else delete s.log[td];save();undoSnap=null;$("#toast").style.display="none";render()},
+ flt:t=>{flt=t.dataset.f;render()},
+ open:t=>{sheet={t:"detail",id:t.dataset.id};renderSheet()},
+ close:()=>{sheet=null;renderSheet()},
+ add:()=>{sheet={t:"add",stage:"search",res:null,msg:"",pick:null};renderSheet();setTimeout(()=>{const i=$("#sq");i&&i.focus()},50)},
+ manual:()=>{sheet={t:"add",stage:"manual"};renderSheet()},
+ pick:t=>{const r=sheet.res[+t.dataset.i];sheet={t:"add",stage:"confirm",pick:r.show};renderSheet()},
+ confirmAdd:async()=>{
+   const n=Math.max(0,parseInt($("#cn").value)||0);const tv=sheet.pick;
+   const s={id:uid(),name:tv.name,runtime:tv.averageRuntime||tv.runtime||30,total:null,status:null,tvmazeId:null,img:null,eps:null,log:{}};
+   S.shows.push(s);sheet={t:"add",stage:"loading"};renderSheet();
+   try{await applyMatch(s,tv)}catch(e){toast("Bölüm bilgisi alınamadı, sonra tekrar dene.")}
+   if(n)setCount(s,n);save();sheet=null;renderSheet();render();toast(esc(s.name)+" eklendi")},
+ manualAdd:()=>{
+   const name=$("#mn").value.trim(),rt=parseInt($("#mr").value),tt=parseInt($("#mt").value),n=parseInt($("#mc").value)||0;
+   if(!name||!rt){toast("Ad ve bölüm süresi gerekli.");return}
+   const s={id:uid(),name,runtime:rt,total:tt||null,status:null,tvmazeId:null,img:null,eps:null,log:{}};S.shows.push(s);if(n)setCount(s,n);save();sheet=null;renderSheet();render();toast(esc(name)+" eklendi")},
+ rematch:t=>{const s=byId(t.dataset.id);sheet={t:"add",stage:"search",res:null,msg:"",rematch:s.id};renderSheet();setTimeout(()=>{const i=$("#sq");i.value=s.name;i.focus()},50)},
+ rematchPick:async t=>{
+   const s=byId(sheet.rematch),r=sheet.res[+t.dataset.i];sheet={t:"add",stage:"loading"};renderSheet();
+   try{await applyMatch(s,r.show);toast("Bilgiler güncellendi")}catch(e){toast("Bağlantı hatası")}
+   sheet={t:"detail",id:s.id};renderSheet();render()},
+ delShow:t=>{if(confirm("Bu dizi ve tüm geçmişi silinsin mi?")){S.shows=S.shows.filter(x=>x.id!==t.dataset.id);save();sheet=null;renderSheet();render()}},
+ delLog:t=>{const s=byId(t.dataset.id);delete s.log[t.dataset.date];save();renderSheet();render()},
+ bulk:()=>bulkFetch(),
+ export:()=>{S.lastBackup=todayS();save();const b=new Blob([JSON.stringify(S,(k,v)=>k[0]==="_"?undefined:v,1)],{type:"application/json"});
+   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`dizi-takip-yedek-${todayS()}.json`;document.body.appendChild(a);a.click();a.remove();render();toast("Yedek indirildi")},
+ copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S,(k,v)=>k[0]==="_"?undefined:v));S.lastBackup=todayS();save();render();toast("Yedek panoya kopyalandı")}catch(e){toast("Kopyalanamadı, dosya olarak indir.")}},
+ importTxt:()=>{try{const o=JSON.parse($("#imp").value);if(!o.shows)throw 0;if(confirm("Mevcut veri silinip yedekten yüklenecek. Devam?")){S=o;save();render();toast("Yedek yüklendi")}}catch(e){toast("Geçersiz yedek metni.")}},
+ reset:()=>{if(confirm("TÜM veri silinip başlangıç verisine dönülecek. Emin misin?")){S=seedState();save();render();toast("Sıfırlandı")}},
+ goals:()=>{const g=$("#gl").value.split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);if(!g.length){toast("Geçerli saat değerleri yaz.");return}S.goals=g;save();render();toast("Hedefler güncellendi")},
+};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;const f=A[t.dataset.a];if(f){e.stopPropagation();f(t,e)}});
+document.addEventListener("change",e=>{
+  const t=e.target;if(t.id==="impf"&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.shows)throw 0;if(confirm("Mevcut veri silinip yedekten yüklenecek. Devam?")){S=o;save();render();toast("Yedek yüklendi")}}catch(x){toast("Geçersiz yedek dosyası.")}};r.readAsText(t.files[0]);return}
+  const c=t.dataset.c;if(!c)return;const s=byId(t.dataset.id);
+  if(c==="count"){setCount(s,parseInt(t.value)||0)}
+  else if(c==="runtime"){const v=parseInt(t.value);if(v>0){s.runtime=v;s._p=null}}
+  else if(c==="total"){const v=parseInt(t.value);s.total=v>0?v:null}
+  else if(c==="log"){const v=parseInt(t.value);if(v>=0)s.log[t.dataset.date]=v}
+  save();render();if(sheet&&sheet.t==="detail")renderSheet()});
+document.addEventListener("input",e=>{
+  if(e.target.id==="sq"){clearTimeout(sTimer);const v=e.target.value.trim();if(v.length<2){sheet.res=null;sheet.msg="";paintResults();return}sTimer=setTimeout(()=>doSearch(v),420)}
+  else if(e.target.id==="srch"){q=e.target.value;const p=e.target.selectionStart;render();const i=$("#srch");i.focus();i.setSelectionRange(p,p)}
+  else if(e.target.id==="sim")paintSim();
+  else if(e.target.id==="fl"){q=e.target.value}});
+let sTimer=null;
+async function doSearch(v){
+  if(!sheet||sheet.t!=="add")return;sheet.msg="Aranıyor…";sheet.res=null;paintResults();
+  try{const r=await tvSearch(v);if(!sheet||sheet.t!=="add")return;sheet.res=r.slice(0,10);sheet.msg=r.length?"":"Sonuç yok. Elle eklemeyi dene."}
+  catch(e){sheet.msg="Bağlanılamadı. İnternetini kontrol et veya elle ekle."}paintResults()}
+function paintResults(){const e=$("#res");if(e)e.innerHTML=resultsHTML()}
+function resultsHTML(){
+  if(!sheet)return"";const act=sheet.rematch?"rematchPick":"pick";
+  let h=sheet.msg?`<div class="empty">${esc(sheet.msg)}</div>`:"";
+  if(sheet.res)h+=sheet.res.map((r,i)=>{const s=r.show,y=(s.premiered||"").slice(0,4),rt=s.averageRuntime||s.runtime;
+    return`<div class="row" data-a="${act}" data-i="${i}">${poster(s.name,s.image&&s.image.medium)}<div class="grow"><div class="nm">${esc(s.name)}</div><div class="sub">${[y,s.network&&s.network.name||s.webChannel&&s.webChannel.name,rt?rt+" dk":"",s.status==="Ended"?"Bitti":s.status==="Running"?"Devam":""].filter(Boolean).map(esc).join(" · ")}</div></div><span class="acc">›</span></div>`}).join("");
+  return h}
+
+// ====================== GÖRÜNÜM ======================
+function poster(name,img){return`<div class="poster">${esc((name||"?")[0].toUpperCase())}${img?`<img src="${esc(img)}" loading="lazy" onerror="this.remove()" alt="">`:""}</div>`}
+function lineChart(pts,h){ // pts: [[date,hours]]
+  const W=340,H=h||150,L=34,R=10,T=12,B=22,n=pts.length;if(n<2)return`<div class="empty">Grafik için en az iki tarih gerekir.</div>`;
+  const t0=parse(pts[0][0]).getTime(),t1=parse(pts[n-1][0]).getTime(),mx=Math.max(50,Math.ceil(Math.max(...pts.map(p=>p[1]))*1.1/50)*50);
+  const X=d=>L+(t1===t0?0:(parse(d).getTime()-t0)/(t1-t0))*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+  let g="";for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".07"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="#8e8e8e">${Math.round(v)}s</text>`}
+  const P=pts.map(p=>[X(p[0]),Y(p[1])]),path=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  let lb="",prev=-99;P.forEach((p,i)=>{if(i===n-1||(p[0]-prev>=52&&P[n-1][0]-p[0]>=52)){lb+=`<text x="${p[0]}" y="${H-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" font-size="9" fill="#8e8e8e">${fmtS(pts[i][0])}</text>`;prev=p[0]}});
+  return`<svg class="svgc" viewBox="0 0 ${W} ${H}">${g}<path d="${path} L${P[n-1][0]},${Y(0)} L${P[0][0]},${Y(0)}Z" fill="#ff7a1a" fill-opacity=".16"/><path d="${path}" fill="none" stroke="#ff7a1a" stroke-width="2.4" stroke-linejoin="round"/>${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#ff7a1a"/>`).join("")}${lb}</svg>`}
+function barChart(items,fmt){ // [{l,v}]
+  if(!items.length)return`<div class="empty">Veri yok.</div>`;
+  const W=340,H=150,L=6,R=6,T=20,B=22,mx=Math.max(1,...items.map(i=>i.v)),n=items.length,bw=(W-L-R)/n;
+  return`<svg class="svgc" viewBox="0 0 ${W} ${H}">${items.map((it,i)=>{const h=(H-T-B)*it.v/mx,x=L+i*bw+bw*.16,w=bw*.68;
+   return`<rect x="${x}" y="${H-B-h}" width="${w}" height="${Math.max(1,h)}" rx="4" fill="${i===n-1?"#ff7a1a":"#8a4a1c"}"/><text x="${x+w/2}" y="${H-B-h-5}" text-anchor="middle" font-size="9" fill="#ddd">${fmt(it.v)}</text><text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="9" fill="#8e8e8e">${esc(it.l)}</text>`}).join("")}</svg>`}
+function goalHTML(g,pace){
+  const tm=totNow(),gm=g*60,pc=Math.min(100,tm/gm*100),done=tm>=gm;let sub;
+  if(done)sub=`<span>Hedef tamamlandı 🎉</span>`;
+  else{const k=gm-tm;sub=`<span>Kalan ${fmtT(k)}</span><span>${pace>0?"Tahmini: "+projDate(k/pace):""}</span>`}
+  return`<div class="card goal ${done?"done":""}"><div class="top"><b>${g} saat</b><span class="p">${done?"✓ ":""}%${pc.toFixed(1)}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="s"><span>${fmtT(Math.min(tm,gm))} / ${g}s</span>${sub}</div></div>`}
+function projDate(days){if(!isFinite(days)||days<0)return"—";if(days>365*6)return"6+ yıl";return fmtD(addDays(todayS(),Math.ceil(days)))}
+function showRow(s,withBtn){
+  const c=cur(s),tot=s.total,rem=tot?minutesFor(s,tot)-minutesFor(s,c):0;
+  const sub=[posLabel(s,c),s.runtime+" dk",tot&&!isDone(s)&&rem>0?"kalan "+fmtT(rem):""].filter(Boolean).join(" · ");
+  const tag=isDone(s)?`<span class="pill ok">Bitti</span> `:isLive(s)?`<span class="pill">Güncel</span> `:"";
+  return`<div class="row"><div data-a="open" data-id="${s.id}" style="display:flex;gap:11px;align-items:center;flex:1;min-width:0">${poster(s.name,s.img)}<div class="grow"><div class="nm">${esc(s.name)}${!s.tvmazeId?` <span title="Eşleşmedi" style="color:var(--mut)">⚠</span>`:""}</div><div class="sub">${tag}${esc(sub)}</div>${tot?`<div class="bar thin ${isDone(s)?"done":""}" style="margin-top:6px"><i style="width:${Math.min(100,c/tot*100)}%"></i></div>`:""}</div></div>${withBtn?`<div class="btns"><button class="b g s" data-a="inc" data-id="${s.id}" data-d="-1">−</button><button class="b" data-a="inc" data-id="${s.id}" data-d="1">+1</button></div>`:""}</div>`}
+
+function vHome(){
+  const tm=totNow(),p=paces(),ds=allDates(),sk=streak();
+  const recent=[...S.shows].filter(s=>!isDone(s)&&lastDate(s)).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||b.name.localeCompare(a.name)).slice(0,5);
+  const back=!S.lastBackup||dayDiff(S.lastBackup,todayS())>14;
+  let h=`<div class="hd"><div><h1>Dizi Takip</h1><div class="sub">${fmtD(todayS())}</div></div></div>`;
+  if(back)h+=`<div class="card warn" style="margin-bottom:12px"><b>Yedek almayı unutma</b><div class="sub" style="margin:3px 0 8px">Veri sadece bu telefonda duruyor. Tarayıcı verisini silersen kaybolur.</div><button class="b" data-a="export">Yedek indir</button></div>`;
+  h+=`<div class="grid"><div class="card stat"><div class="v acc">${fmtT(tm)}</div><div class="l">Toplam izlenen</div></div><div class="card stat"><div class="v">${fmtA(p.d30)}</div><div class="l">Günlük ort. (son 30 gün)</div></div><div class="card stat"><div class="v">${fmtT(p.sum7)}</div><div class="l">Son 7 gün</div></div><div class="card stat"><div class="v">${sk} gün</div><div class="l">Üst üste kayıt serisi</div></div></div>`;
+  h+=`<h2>Hedefler</h2>`+S.goals.map(g=>goalHTML(g,p.all)).join("");
+  h+=`<h2>İlerleme</h2><div class="card">${lineChart(ds.map(d=>[d,totAt(d)/60]))}</div>`;
+  h+=`<h2>Devam et</h2><div class="card" style="padding:4px 14px">${recent.length?recent.map(s=>showRow(s,true)).join(""):`<div class="empty">Henüz kayıt yok. Diziler sekmesinden +1'e bas.</div>`}</div>`;
+  return h}
+function vShows(){
+  let list=S.shows.filter(s=>(flt==="all"||(flt==="done"?isDone(s):!isDone(s)))&&norm(s.name).includes(norm(q)));
+  list.sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||a.name.localeCompare(b.name,"tr"));
+  const n=f=>S.shows.filter(s=>f==="all"||(f==="done"?isDone(s):!isDone(s))).length;
+  return`<div class="hd"><h1>Diziler</h1><div class="sub">${S.shows.length} dizi</div></div><input id="srch" placeholder="Dizi ara…" value="${esc(q)}" style="margin-bottom:10px"><div style="margin-bottom:6px">${[["all","Hepsi"],["live","Devam"],["done","Bitti"]].map(([f,l])=>`<button class="chip ${flt===f?"on":""}" data-a="flt" data-f="${f}">${l} ${n(f)}</button>`).join("")}</div><div class="card" style="padding:4px 14px">${list.length?list.map(s=>showRow(s,true)).join(""):`<div class="empty">Dizi yok.</div>`}</div>`}
+function vStats(){
+  const ds=allDates(),p=paces(),tm=totNow(),dm=dailyMap();
+  const withT=S.shows.map(s=>({s,m:minutesFor(s,cur(s)),c:cur(s)})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m);
+  const eps=withT.reduce((t,x)=>t+x.c,0),done=S.shows.filter(isDone).length;
+  let h=`<div class="hd"><h1>Analiz</h1></div>`;
+  // özet
+  let best=null;for(let i=1;i<ds.length;i++){const a=(totAt(ds[i])-totAt(ds[i-1]))/dayDiff(ds[i-1],ds[i]);if(!best||a>best.a)best={a,f:ds[i-1],t:ds[i]}}
+  h+=`<div class="grid"><div class="card stat"><div class="v acc">${fmtT(tm)}</div><div class="l">Toplam izlenen</div></div><div class="card stat"><div class="v">${eps}</div><div class="l">İzlenen bölüm</div></div><div class="card stat"><div class="v">${done}</div><div class="l">Bitirilen dizi</div></div><div class="card stat"><div class="v">${eps?fmtA(tm/eps):"—"}</div><div class="l">Ortalama bölüm süresi</div></div></div>`;
+  // tempo
+  h+=`<h2>Tempo</h2><div class="card"><div class="two"><div><div class="sub">Genel (başlangıçtan beri)</div><div style="font-size:1.25em;font-weight:800">${fmtA(p.all)}<span class="sub"> /gün</span></div></div><div><div class="sub">Son 30 gün</div><div style="font-size:1.25em;font-weight:800">${fmtA(p.d30)}<span class="sub"> /gün</span></div></div></div>${best?`<div class="sub" style="margin-top:10px">En yoğun dönem: ${fmtS(best.f)} – ${fmtS(best.t)} (günde ${fmtA(best.a)})</div>`:""}</div>`;
+  // aylık
+  const mo={};for(const k in dm){const key=k.slice(0,7);mo[key]=(mo[key]||0)+dm[k]}
+  const keys=Object.keys(mo).sort().slice(-8);
+  h+=`<h2>Aylık izlenen saat</h2><div class="card">${barChart(keys.map(k=>({l:AY[+k.slice(5)-1],v:mo[k]/60})),v=>v>=10?Math.round(v):v.toFixed(1))}<div class="sub" style="margin-top:4px">Kayıtlar arasındaki artış günlere eşit dağıtılır. Her gün girdikçe daha kesin olur.</div></div>`;
+  // dağılım
+  const mx=withT.length?withT[0].m:1,top=withT.slice(0,10);
+  h+=`<h2>Hangi diziye ne kadar?</h2><div class="card">${top.map(x=>`<div class="hb"><span class="n">${esc(x.s.name)}</span><div class="bar"><i style="width:${x.m/mx*100}%"></i></div><span class="v">${fmtA(x.m)}</span></div>`).join("")||`<div class="empty">Veri yok.</div>`}${withT.length>10?`<div class="sub" style="margin-top:6px">+${withT.length-10} dizi daha</div>`:""}</div>`;
+  // kuyruk
+  const q2=S.shows.filter(s=>!isDone(s)&&s.total&&cur(s)<s.total).map(s=>({s,r:minutesFor(s,s.total)-minutesFor(s,cur(s))})).sort((a,b)=>a.r-b.r),qt=q2.reduce((t,x)=>t+x.r,0);
+  h+=`<h2>Bitirmeye kalan</h2><div class="card">${q2.length?`<div class="sub" style="margin-bottom:6px">Toplam kuyruk: <b style="color:var(--txt)">${fmtT(qt)}</b>${p.d30>0?` · bu tempoyla ~${Math.ceil(qt/p.d30)} gün`:""}</div>`+q2.slice(0,8).map(x=>`<div class="tl" data-a="open" data-id="${x.s.id}"><span class="nm">${esc(x.s.name)}</span><span class="sub" style="white-space:nowrap">${fmtT(x.r)} · ${x.s.total-cur(x.s)} bölüm</span></div>`).join(""):`<div class="empty">Toplam bölüm sayısı bilinen yarım dizi yok. Ayarlar'dan bilgileri otomatik çek.</div>`}</div>`;
+  // simülatör
+  const def=Math.max(0,Math.min(300,Math.round((p.d30||p.all)/5)*5));
+  h+=`<h2>Ne zaman biter? (simülatör)</h2><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub">Günde izlediğin süre</span><b id="simv" class="acc" style="font-size:1.2em"></b></div><input type="range" id="sim" min="0" max="300" step="5" value="${def}"><div id="simo"></div></div>`;
+  return h}
+function paintSim(){const r=$("#sim");if(!r)return;const v=+r.value,tm=totNow();$("#simv").textContent=fmtA(v)+"/gün";
+  $("#simo").innerHTML=S.goals.map(g=>{const k=g*60-tm;return`<div class="tl"><span><b>${g} saat</b></span><span>${k<=0?`<span class="pill ok">Tamam</span>`:v>0?projDate(k/v):"—"}</span></div>`}).join("")}
+function vSettings(){
+  const unm=S.shows.filter(s=>!s.tvmazeId).length;
+  return`<div class="hd"><h1>Ayarlar</h1></div>
+  <div class="card"><b>Otomatik bilgi (TVMaze)</b><div class="sub" style="margin:4px 0 4px">Dizi bölüm sürelerini, toplam bölüm sayısını ve afişleri internetten çeker. Süreler gerçek bölüm sürelerinden hesaplanır.</div><div class="sub">${unm?`<b style="color:var(--acc2)">${unm}</b> dizi henüz eşleşmedi.`:"Tüm diziler eşleşti."}</div><div id="bulkmsg" class="sub" style="margin-top:6px;color:var(--acc2)">${esc(bulk.msg)}</div>${bulk.bad.length?`<div class="sub" style="margin-top:4px">Eşleşmeyenler (diziye dokunup “Eşleştir”i kullan): ${bulk.bad.map(esc).join(", ")}</div>`:""}<button class="b w" data-a="bulk" ${bulk.on?"disabled":""}>${bulk.on?"Çekiliyor…":"Bilgileri otomatik çek"}</button></div>
+  <h2>Hedefler</h2><div class="card"><label class="l" style="margin-top:0">Saat hedefleri (virgülle)</label><input id="gl" value="${S.goals.join(", ")}" inputmode="numeric"><button class="b w" data-a="goals">Kaydet</button></div>
+  <h2>Yedek</h2><div class="card"><div class="sub">Son yedek: ${S.lastBackup?fmtD(S.lastBackup):"hiç alınmadı"}</div><div class="two"><button class="b w" data-a="export">Dosya indir</button><button class="b g w" data-a="copy">Panoya kopyala</button></div><label class="l">Yedekten yükle (dosya)</label><input type="file" id="impf" accept=".json,application/json"><label class="l">veya yedek metnini yapıştır</label><textarea id="imp" rows="3" placeholder="{...}"></textarea><button class="b g w" data-a="importTxt">Metinden yükle</button></div>
+  <h2>Tehlikeli alan</h2><div class="card"><button class="b g w" data-a="reset" style="margin-top:0;color:#ff6a5a">Başlangıç verisine sıfırla</button></div>
+  <div class="sub" style="text-align:center;margin-top:18px">Dizi verileri TVMaze'den alınır.</div>`}
+
+function detailHTML(s){
+  const c=cur(s),m=minutesFor(s,c),rem=s.total?minutesFor(s,s.total)-m:0;
+  const hist=logDates(s).reverse();
+  return`<div class="grab"></div><div style="display:flex;gap:14px"><div class="poster" style="width:84px;height:120px;border-radius:12px;font-size:2.2em">${esc(s.name[0].toUpperCase())}${s.img?`<img src="${esc(s.img)}" onerror="this.remove()" alt="">`:""}</div><div class="grow"><h1 style="font-size:1.25em">${esc(s.name)}</h1><div class="sub" style="margin:4px 0">${isDone(s)?`<span class="pill ok">Bitti</span> `:isLive(s)?`<span class="pill">Güncel</span> `:""}${posLabel(s,c)}</div><div class="sub">${fmtT(m)} izlendi${s.total&&rem>0?` · kalan ${fmtT(rem)}`:""}</div>${s.total?`<div class="bar thin ${isDone(s)?"done":""}" style="margin-top:8px"><i style="width:${Math.min(100,c/s.total*100)}%"></i></div><div class="sub" style="margin-top:4px">${c} / ${s.total} bölüm</div>`:""}</div></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="b g s" style="height:48px;min-width:56px" data-a="inc" data-id="${s.id}" data-d="-1">−</button><input type="number" inputmode="numeric" data-c="count" data-id="${s.id}" value="${c}" style="text-align:center;font-weight:800;font-size:1.2em"><button class="b s" style="height:48px;min-width:80px" data-a="inc" data-id="${s.id}" data-d="1">+1</button></div>
+  <div class="two"><div><label class="l">Bölüm süresi (dk)</label><input type="number" inputmode="numeric" data-c="runtime" data-id="${s.id}" value="${s.runtime}"></div><div><label class="l">Toplam bölüm</label><input type="number" inputmode="numeric" data-c="total" data-id="${s.id}" value="${s.total||""}" placeholder="bilinmiyor"></div></div>
+  <button class="b g w" data-a="rematch" data-id="${s.id}">${s.tvmazeId?"Başka diziyle eşleştir":"⚠ TVMaze ile eşleştir"}</button>
+  <h2>Geçmiş</h2><div class="card" style="padding:4px 14px">${hist.length?hist.map(d=>`<div class="tl"><span>${fmtD(d)}</span><span style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="numeric" style="width:84px;padding:7px 9px" data-c="log" data-id="${s.id}" data-date="${d}" value="${s.log[d]}"><button class="b g s" style="height:36px;min-width:36px" data-a="delLog" data-id="${s.id}" data-date="${d}">×</button></span></div>`).join(""):`<div class="empty">Kayıt yok.</div>`}</div>
+  <button class="b g w" data-a="delShow" data-id="${s.id}" style="color:#ff6a5a;margin-top:16px">Diziyi sil</button><button class="b w" data-a="close">Kapat</button>`}
+function addHTML(){
+  const st=sheet.stage;
+  if(st==="loading")return`<div class="grab"></div><div class="empty">Bilgiler alınıyor…</div>`;
+  if(st==="manual")return`<div class="grab"></div><h1 style="font-size:1.2em">Elle ekle</h1><label class="l">Dizi adı</label><input id="mn"><div class="two"><div><label class="l">Bölüm süresi (dk)</label><input id="mr" type="number" inputmode="numeric"></div><div><label class="l">Toplam bölüm (isteğe bağlı)</label><input id="mt" type="number" inputmode="numeric"></div></div><label class="l">Kaç bölüm izledin?</label><input id="mc" type="number" inputmode="numeric" value="0"><button class="b w" data-a="manualAdd">Ekle</button><button class="b g w" data-a="close">Vazgeç</button>`;
+  if(st==="confirm"){const s=sheet.pick;return`<div class="grab"></div><div class="row" style="border:0">${poster(s.name,s.image&&s.image.medium)}<div class="grow"><div class="nm">${esc(s.name)}</div><div class="sub">${esc((s.premiered||"").slice(0,4))} · ${s.averageRuntime||s.runtime||"?"} dk · ${s.status==="Ended"?"Bitti":"Devam ediyor"}</div></div></div><label class="l">Kaç bölüm izledin?</label><input id="cn" type="number" inputmode="numeric" value="0"><button class="b w" data-a="confirmAdd">Ekle</button><button class="b g w" data-a="close">Vazgeç</button>`}
+  return`<div class="grab"></div><h1 style="font-size:1.2em">${sheet.rematch?"Eşleştir":"Dizi ekle"}</h1><input id="sq" placeholder="Dizi adı yaz…" style="margin:10px 0" autocomplete="off"><div id="res">${resultsHTML()}</div>${sheet.rematch?"":`<button class="b g w" data-a="manual">Listede yok, elle ekle</button>`}<button class="b g w" data-a="close">Kapat</button>`}
+function renderSheet(){const e=$("#sheet");if(!sheet){e.classList.remove("on");document.body.style.overflow="";return}
+  let h="";if(sheet.t==="detail"){const s=byId(sheet.id);if(!s){sheet=null;return renderSheet()}h=detailHTML(s)}else h=addHTML();
+  const keep=$("#pn").scrollTop;$("#pn").innerHTML=h;$("#pn").scrollTop=keep;e.classList.add("on");document.body.style.overflow="hidden"}
+const ICON={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',shows:'<path d="M4 6h16M4 12h16M4 18h10"/>',stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+function render(){
+  const tabs=[["home","Ana"],["shows","Diziler"],["stats","Analiz"],["set","Ayarlar"]];
+  $("#nav").innerHTML=tabs.map(([v,l])=>`<button class="${view===v?"on":""}" data-a="tab" data-v="${v}"><svg viewBox="0 0 24 24">${ICON[v]}</svg>${l}</button>`).join("");
+  $("#fab").style.display=view==="shows"?"block":"none";
+  const fn={home:vHome,shows:vShows,stats:vStats,set:vSettings}[view];
+  const y=scrollY;$("#view").className=view;$("#view").innerHTML=fn();scrollTo(0,y);if(view==="stats")paintSim();if(sheet&&sheet.t==="detail")renderSheet()}
+load();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
